@@ -1,0 +1,54 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter / IPython
+.ipynb_checkpoints/
+.ipython/
+
+# Project-generated artifacts
+data_agent_graph.png
+etl_analyst_graph.png
+sql_analyst_graph.png
+test_schema_details.txt
+
+# Generated ETL outputs (keep directory placeholders)
+data/extract/*
+!data/extract/.gitkeep
+data/transform/*
+!data/transform/.gitkeep
+
+# Logs & temp files
+*.log
+*.tmp
+*.bak
+
+# IDE & OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
