@@ -1,4 +1,7 @@
+import os
 import psycopg2
+from psycopg2 import sql
+from dotenv import load_dotenv
 
 
 class DatabaseUtil:
@@ -6,25 +9,26 @@ class DatabaseUtil:
     def __init__(self, db_config):
         self.db_config = db_config
 
-        try: 
-            self.connection = psycopg2.connect(**db_config) 
-
+        try:
+            self.connection = psycopg2.connect(**db_config)
         except Exception as e:
             print(f"Error connecting to the database: {e}")
             self.connection = None
 
-    def schema_details(self,schema_name):
-
-        schema_info_context = ""
-        
+    def schema_details(self, schema_name):
         connection = self.connection
-        cursor = connection.cursor()
+        if connection is None:
+            return "Error fetching schema details: no database connection."
 
+        cursor = None
         schema_info_context = f"Database Schema: {schema_name}\n"
 
-        try: 
-
-            cursor.execute("SELECT table_name from information_schema.tables where table_schema = %s;", (schema_name,))
+        try:
+            cursor = connection.cursor()
+            cursor.execute(
+                "SELECT table_name FROM information_schema.tables WHERE table_schema = %s;",
+                (schema_name,),
+            )
             tables_list = cursor.fetchall()
 
             for table in tables_list:
@@ -32,7 +36,10 @@ class DatabaseUtil:
                 schema_info_context = f"{schema_info_context}\nTable: {table_name}\n"
 
                 # Adding Columns & Data Types
-                cursor.execute("SELECT column_name, data_type FROM information_schema.columns WHERE table_name = %s;", (table_name,))
+                cursor.execute(
+                    "SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = %s AND table_name = %s;",
+                    (schema_name, table_name),
+                )
                 columns_list = cursor.fetchall()
 
                 for column in columns_list:
@@ -41,7 +48,12 @@ class DatabaseUtil:
                     schema_info_context = f"{schema_info_context}  Column: {column_name}, Data Type: {data_type}\n"
 
                 # Adding Sample Data
-                cursor.execute(f"SELECT * FROM {schema_name}.{table_name} LIMIT 5;")
+                cursor.execute(
+                    sql.SQL("SELECT * FROM {}.{} LIMIT 5;").format(
+                        sql.Identifier(schema_name),
+                        sql.Identifier(table_name),
+                    )
+                )
                 sample_data = cursor.fetchall()
                 schema_info_context = f"{schema_info_context}  Sample Data:\n"
                 for row in sample_data:
@@ -56,12 +68,16 @@ class DatabaseUtil:
                 cursor.close()
             if connection:
                 connection.close()
-        
+
         return schema_info_context
 
     def execute_sql(self, query):
+        connection = self.connection
+        if connection is None:
+            return "Error executing query: no database connection."
+
+        cursor = None
         try:
-            connection = self.connection
             cursor = connection.cursor()
             cursor.execute(query)
             result = cursor.fetchall()
@@ -77,15 +93,18 @@ class DatabaseUtil:
                 connection.close()
 
 
-obj = DatabaseUtil({
-    "host": "localhost",
-    "port": 5432,
-    "user": "postgres",
-    "password": "potgres",
-    "dbname": "postgres"
-})
+if __name__ == "__main__":
+    load_dotenv()
 
-result = obj.schema_details("public")
+    obj = DatabaseUtil({
+        "host": os.environ["host"],
+        "port": int(os.environ.get("port", 5432)),
+        "user": os.environ["user"],
+        "password": os.environ["password"],
+        "dbname": os.environ["database"],
+    })
 
-with open("test_schema_details.txt", "w") as f:
-    f.write(result)
+    result = obj.schema_details("public")
+
+    with open("test_schema_details.txt", "w") as f:
+        f.write(result)
