@@ -9,7 +9,6 @@ from Models.schema import ETLAgentSchema
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.graph import StateGraph, START, END
 from langchain.tools import tool
-from langchain_anthropic import ChatAnthropic
 
 
 #------------------------------------ AGENT TOOLS ------------------------------------#
@@ -53,7 +52,7 @@ def transform_load_tool(input_file_path:str,output_folder:str,output_format:str,
 
     top_3_rows = etl_tools.transform_load_context(input_file_path)
 
-    llm = pick_llm("claude")
+    llm = pick_llm("low")
 
     prompt = f"""
             You are a Python Data Analyst who uses Pandas to analyze data. 
@@ -84,7 +83,7 @@ def transform_load_tool(input_file_path:str,output_folder:str,output_format:str,
 # Toolkit 
 tools = [extract_load_tool, transform_load_tool]
 
-llm = pick_llm("claude")
+llm = pick_llm("low")
 llm_bind = llm.bind_tools(tools)
 
 

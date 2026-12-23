@@ -1,38 +1,33 @@
+import os
 from langchain_openai import ChatOpenAI
-from langchain_anthropic import ChatAnthropic
 from dotenv import load_dotenv
+
 load_dotenv()
 
-def pick_llm(level: str):
-    """
-    Picks the appropriate LLM based on the level of the question.
+DEFAULT_MODEL = "gpt-5-nano"
 
-    Args:
-        level (str): The level of the question, can be "low", "medium", or "high".
 
-    Returns:
-        ChatOpenAI: The LLM instance to be used.
+def pick_llm(level: str = "low"):
     """
-    if level.lower() == "low":
-        # llm = ChatAnthropic(model_name="claude-haiku-4-5", temperature=0)
-        llm = ChatOpenAI(model_name="gpt-5.6-luna", temperature=0,model_kwargs={
-        "reasoning_effort": "none"
-        })
-    elif level.lower() == "medium":
-        llm = ChatOpenAI(model_name="gpt-5.6-terra", temperature=0,model_kwargs={
-        "reasoning_effort": "none"
-    })
-    elif level.lower() == "high":
-        llm = ChatOpenAI(model_name="gpt-5.6-sol", temperature=0,model_kwargs={
-        "reasoning_effort": "none"
-    })
-    elif level.lower() == "claude":
-        llm = ChatAnthropic(model_name="claude-sonnet-5")
+    Returns a low-cost OpenAI LLM instance to minimize token usage.
+
+    Uses ``OPENAI_MODEL`` from the environment if set (defaults to
+    ``gpt-5-nano``). For GPT-5 models, ``OPENAI_REASONING_EFFORT`` defaults
+    to ``minimal`` so reasoning tokens stay minimal. All ``level`` values
+    resolve to this configured OpenAI model.
+    """
+    model_name = os.getenv("OPENAI_MODEL", DEFAULT_MODEL)
+    reasoning_effort = os.getenv("OPENAI_REASONING_EFFORT", "minimal")
+
+    kwargs = {"model_name": model_name}
+    if model_name.startswith("gpt-5"):
+        kwargs["reasoning_effort"] = reasoning_effort
     else:
-        raise ValueError(f"Unsupported level: {level}")
+        kwargs["temperature"] = 0
 
-    return llm
+    return ChatOpenAI(**kwargs)
+
 
 if __name__ == "__main__":
-    llm_obj = pick_llm("low")  
+    llm_obj = pick_llm("low")
     print(llm_obj.invoke("What is the capital of France?"))

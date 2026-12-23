@@ -71,7 +71,7 @@ def generate_sql(state: AgentSchema) -> AgentSchema:
 
     prompt = state.prompt_query_context
 
-    llm = pick_llm("medium")  # Pick the appropriate LLM based on the level of the question
+    llm = pick_llm("low")  # Pick the appropriate LLM based on the level of the question
 
     generated_sql_query = llm.invoke(prompt).content  # Generate the SQL query using the LLM
 
@@ -85,7 +85,7 @@ def is_safe_sql(state: AgentSchema) -> AgentSchema:
 
     sql_query = state.generated_sql_query
 
-    llm = pick_llm("medium")  
+    llm = pick_llm("low")  
     llm_judge = llm.with_structured_output(JudgeSchema)
 
     prompt = f"""

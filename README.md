@@ -90,10 +90,9 @@ The system follows a hierarchical agent architecture:
   - Dynamic code generation based on user requirements
   - Safe code execution
 
-- **Multi-LLM Support**:
-  - Low-complexity queries: Faster, cost-effective LLM
-  - Medium-complexity queries: Balanced LLM
-  - High-complexity queries: Premium LLM (Claude)
+- **OpenAI Low-Cost LLM Support**:
+  - Uses a single low-cost OpenAI model (`gpt-5-nano` by default, with `reasoning_effort="minimal"`) to keep token usage minimal
+  - Configurable via `OPENAI_MODEL` and `OPENAI_REASONING_EFFORT` environment variables
 
 - **Safety & Validation**:
   - SQL query safety checking
@@ -107,7 +106,7 @@ The system follows a hierarchical agent architecture:
 
 - Python 3.12+
 - PostgreSQL database (for SQL operations)
-- API keys for LLM providers (Claude and/or OpenAI)
+- API key for OpenAI (`OPENAI_API_KEY`)
 - Virtual environment (recommended)
 
 ---
@@ -138,7 +137,6 @@ pip install -e .
 This installs:
 - **langchain**: Core LLM framework
 - **langgraph**: Multi-agent orchestration
-- **langchain-anthropic**: Claude AI integration
 - **langchain-openai**: OpenAI integration
 - **pandas**: Data processing
 - **psycopg2**: PostgreSQL driver
@@ -151,8 +149,11 @@ Create a `.env` file in the root directory:
 
 ```env
 # LLM Configuration
-ANTHROPIC_API_KEY=your_claude_api_key
 OPENAI_API_KEY=your_openai_api_key
+
+# Optional: Override default low-cost OpenAI model
+OPENAI_MODEL=gpt-5-nano
+OPENAI_REASONING_EFFORT=minimal
 
 # Database Configuration
 host=localhost
@@ -160,11 +161,6 @@ port=5432
 user=postgres
 password=your_password
 database=data_agent_db
-
-# Optional: LLM Model Selection
-LLM_MODEL_LOW=gpt-3.5-turbo
-LLM_MODEL_MEDIUM=gpt-4-turbo
-LLM_MODEL_HIGH=claude-3-opus
 ```
 
 ---
@@ -210,16 +206,15 @@ Data_Agent/
 
 ### LLM Selection (`utils/llm_pick.py`)
 
-The `pick_llm()` function intelligently selects the appropriate LLM based on complexity:
+The `pick_llm()` function returns a low-cost OpenAI model (defaulting to `gpt-5-nano` with `reasoning_effort="minimal"`):
 
 ```python
 from utils.llm_pick import pick_llm
 
-# Select based on complexity
-llm_fast = pick_llm("low")        # Cost-effective for simple queries
-llm_balanced = pick_llm("medium") # Balanced performance and cost
-llm_powerful = pick_llm("claude") # Premium model for complex tasks
+llm = pick_llm("low")
 ```
+
+Set `OPENAI_MODEL` (and optionally `OPENAI_REASONING_EFFORT`) in `.env` to override it.
 
 ### Database Configuration (`utils/database.py`)
 
@@ -520,8 +515,9 @@ Modify `utils/llm_pick.py` to adjust:
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `ANTHROPIC_API_KEY` | Claude API key | `sk-ant-...` |
 | `OPENAI_API_KEY` | OpenAI API key | `sk-...` |
+| `OPENAI_MODEL` | Optional OpenAI model override | `gpt-5-nano` |
+| `OPENAI_REASONING_EFFORT` | Optional reasoning effort for GPT-5 models | `minimal` |
 | `host` | PostgreSQL host | `localhost` |
 | `port` | PostgreSQL port | `5432` |
 | `user` | PostgreSQL user | `postgres` |
@@ -583,7 +579,7 @@ For questions, issues, or suggestions, please refer to the project documentation
 
 - [LangGraph Documentation](https://langchain-ai.github.io/langgraph/)
 - [LangChain Documentation](https://python.langchain.com/)
-- [Claude API Reference](https://docs.anthropic.com/)
+- [OpenAI API Reference](https://platform.openai.com/docs/)
 - [PostgreSQL Documentation](https://www.postgresql.org/docs/)
 
 ---
